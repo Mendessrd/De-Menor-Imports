@@ -7,8 +7,8 @@ Loja de moda masculina em HTML5, CSS e JavaScript ES modules. Não usa framework
 1. Crie um repositório público no GitHub, por exemplo `de-menor-imports`.
 2. Copie o conteúdo desta pasta para a raiz do repositório (incluindo `.github/workflows/deploy-pages.yml` e `.nojekyll`) e envie para a branch `main` ou `master`.
 3. No GitHub, abra **Settings → Pages** e selecione **GitHub Actions** como origem. O workflow publica o site automaticamente após cada push.
-4. A URL deste site será `https://endessrd.github.io/de-menor-imports/`. O domínio `github.io` usado para configurar o Firebase é `endessrd.github.io`.
-5. Cadastre `endessrd.github.io` em **Firebase Authentication → Settings → Authorized domains**. A configuração Firebase deve continuar no arquivo `assets/js/firebase-config.js`.
+4. A URL deste site será `https://mendessrd.github.io/De-Menor-Imports/`. O domínio `github.io` usado para configurar o Firebase é `mendessrd.github.io`.
+5. Cadastre `mendessrd.github.io` em **Firebase Authentication → Settings → Authorized domains**. A configuração Firebase deve continuar no arquivo `assets/js/firebase-config.js`.
 
 Os links e imagens locais usam URLs relativas à localização do módulo, então funcionam mesmo quando o repositório é publicado dentro do subcaminho `/<NOME-DO-REPOSITORIO>/`. No GitHub Pages não há servidor Firebase Hosting: publique regras/índices do Firestore separadamente pelo Firebase CLI, quando necessário.
 
@@ -103,4 +103,4 @@ O checkout monta uma mensagem para o WhatsApp oficial da loja com os itens e var
 
 ## Publicação
 
-Configure o domínio autorizado `endessrd.github.io` no Firebase, cadastre produtos/categorias reais e confirme o WhatsApp em `assets/js/store-config.js`. Confira as regras no Firebase Emulator Suite antes de expor a loja e combine um processo para a equipe acompanhar e atender as mensagens recebidas.
+Configure o domínio autorizado `mendessrd.github.io` no Firebase, cadastre produtos/categorias reais e confirme o WhatsApp em `assets/js/store-config.js`. Confira as regras no Firebase Emulator Suite antes de expor a loja e combine um processo para a equipe acompanhar e atender as mensagens recebidas.
