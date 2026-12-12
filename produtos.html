@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111">
+    <meta name="description" content="Explore a coleção De Menor Imports: moda masculina essencial, novidades e ofertas.">
+    <title>Produtos — De Menor Imports</title><link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/store.css"><script type="module" src="./assets/js/catalog.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <div class="announcement"><p>MODA MASCULINA ESSENCIAL <span>·</span> DE MENOR IMPORTS</p></div>
+    <header class="site-header">
+      <button class="icon-button menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="primary-nav"><span class="menu-lines" aria-hidden="true"></span></button>
+      <a class="brand" href="./index.html" aria-label="De Menor Imports — início"><span class="brand-mark">DMI<span>.</span></span><span class="brand-name">DE MENOR <b>IMPORTS</b></span></a>
+      <nav class="primary-nav" id="primary-nav" aria-label="Navegação principal"><a href="./produtos.html">TODOS OS PRODUTOS</a><a href="./produtos.html?categoria=camisas">CAMISAS</a><a href="./produtos.html?categoria=shorts">SHORTS</a></nav>
+      <div class="header-actions"><a class="icon-button" href="./login.html" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></a><a class="icon-button cart-link" href="./carrinho.html" aria-label="Carrinho, 0 itens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="cart-count">0</span></a></div>
+    </header>
+    <main id="conteudo" class="catalog-page">
+      <div class="catalog-intro"><p class="eyebrow">DE MENOR IMPORTS / COLEÇÃO</p><h1>Encontre seu <span>estilo.</span></h1><p>Peças escolhidas para acompanhar você todos os dias.</p></div>
+      <section class="catalog-content" aria-label="Catálogo de produtos">
+        <form class="filters" id="catalog-filters">
+          <label><span class="sr-only">Categoria</span><select id="category"><option value="">Todas as categorias</option></select></label>
+          <label><span class="sr-only">Tamanho</span><select id="size"><option value="">Todos os tamanhos</option></select></label>
+          <label><span class="sr-only">Cor</span><select id="color"><option value="">Todas as cores</option></select></label>
+        </form>
+        <p class="catalog-result-count" id="result-count" aria-live="polite"></p>
+        <div class="product-grid catalog-grid" id="catalog-products"><p class="catalog-message">Carregando produtos...</p></div>
+        <button class="button load-more" id="load-more" type="button" hidden>CARREGAR MAIS</button>
+      </section>
+    </main>
+    <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand brand-footer" href="./index.html"><span class="brand-mark">DMI<span>.</span></span><span class="brand-name">DE MENOR <b>IMPORTS</b></span></a><p>Vista sua atitude.<br>Vista De Menor Imports.</p></div><div class="footer-column"><h2>EXPLORE</h2><a href="./produtos.html">Todos os produtos</a><a href="./produtos.html?categoria=camisas">Camisas</a><a href="./produtos.html?categoria=shorts">Shorts</a></div><div class="footer-column"><h2>AJUDA</h2><a href="./minha-conta.html">Minha conta</a><a href="./pedidos.html">Meus pedidos</a><a href="./contato.html">Atendimento</a></div><div class="footer-column"><h2>REDES SOCIAIS</h2><p>Os canais oficiais serão informados antes do lançamento.</p></div></div><div class="footer-bottom"><span>© 2026 DE MENOR IMPORTS. TODOS OS DIREITOS RESERVADOS.</span><span>FEITO PARA IR MAIS LONGE.</span></div></footer>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function admin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    match /produtos/{productId} {
+      allow read: if resource.data.ativo == true || admin();
+      allow write: if admin();
+    }
+
+    match /categorias/{categoryId} {
+      allow read: if resource.data.ativo == true || admin();
+      allow write: if admin();
+    }
+
+    match /usuarios/{userId} {
+      allow read: if admin() || (signedIn() && request.auth.uid == userId);
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email is string
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'telefone', 'enderecos', 'createdAt', 'updatedAt'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 2
+        && request.resource.data.nome.size() <= 100
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['nome', 'enderecos', 'updatedAt'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 2
+        && request.resource.data.nome.size() <= 100;
+      allow delete: if admin();
+    }
+
+    match /pedidos/{orderId} {
+      allow read: if admin() || (signedIn() && resource.data.usuarioId == request.auth.uid);
+      allow create, delete: if false;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'atualizadoEm'])
+        && request.resource.data.atualizadoEm == request.time
+        && (
+          (resource.data.status == 'pago' && request.resource.data.status == 'separando')
+          || (resource.data.status == 'separando' && request.resource.data.status == 'enviado')
+          || (resource.data.status == 'enviado' && request.resource.data.status == 'entregue')
+        );
+    }
+
+    match /cupons/{couponId} {
+      allow read: if admin() || resource.data.ativo == true;
+      allow write: if admin();
+    }
+
+    match /configuracoes/{configId} {
+      allow read: if admin() || (resource.data.publico == true);
+      allow write: if admin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
