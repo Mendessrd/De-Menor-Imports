@@ -1,7 +1,7 @@
 // Copie os dados do Firebase Console para este arquivo antes de publicar.
 // Este arquivo deve conter apenas a configuração pública do app web.
 export const firebaseConfig = {
-  apiKey: "AIzaSyB8ValiEwlg_clHDbwV4_izQEg2f3UoK4",
+  apiKey: "AIzaSyBd_5YICR8YzMckX7OtWbJ0y6c9eSysVt0",
   authDomain: "de-menor-imports.firebaseapp.com",
   projectId: "de-menor-imports",
   storageBucket: "de-menor-imports.firebasestorage.app",
