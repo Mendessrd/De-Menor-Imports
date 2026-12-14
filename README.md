@@ -7,7 +7,7 @@ Loja de moda masculina em HTML5, CSS e JavaScript ES modules. Não usa framework
 1. Crie um repositório público no GitHub, por exemplo `de-menor-imports`.
 2. Copie o conteúdo desta pasta para a raiz do repositório (incluindo `.github/workflows/deploy-pages.yml` e `.nojekyll`) e envie para a branch `main` ou `master`.
 3. No GitHub, abra **Settings → Pages** e selecione **GitHub Actions** como origem. O workflow publica o site automaticamente após cada push.
-4. A URL deste site será `https://mendessrd.github.io/De-Menor-Imports/`. O domínio `github.io` usado para configurar o Firebase é `mendessrd.github.io`.
+4. A URL deste site é `https://mendessrd.github.io/De-Menor-Imports/`. O painel administrativo está em `https://mendessrd.github.io/De-Menor-Imports/admin/`. O domínio `github.io` usado para configurar o Firebase é `mendessrd.github.io`.
 5. Cadastre `mendessrd.github.io` em **Firebase Authentication → Settings → Authorized domains**. A configuração Firebase deve continuar no arquivo `assets/js/firebase-config.js`.
 
 Os links e imagens locais usam URLs relativas à localização do módulo, então funcionam mesmo quando o repositório é publicado dentro do subcaminho `/<NOME-DO-REPOSITORIO>/`. No GitHub Pages não há servidor Firebase Hosting: publique regras/índices do Firestore separadamente pelo Firebase CLI, quando necessário.
@@ -35,12 +35,13 @@ Abra `http://localhost:8000`. Sem Firebase configurado, o catálogo apresenta es
    firebase use --add
    ```
 
-6. Publique as regras, índices e o site:
+6. Publique as regras e os índices do Firestore:
 
    ```sh
    firebase deploy --only firestore:rules,firestore:indexes
-   firebase deploy --only hosting
    ```
+
+O site é publicado pelo GitHub Actions no GitHub Pages. Não é necessário executar `firebase deploy --only hosting` para este projeto.
 
 As regras estão fechadas por padrão para dados não listados. Clientes só leem produtos/categorias ativos e seus próprios pedidos. Escritas de produto/categoria exigem o custom claim `admin: true`; o checkout atual não grava pedidos no Firestore. A equipe administrativa pode atualizar apenas o status de expedição de pedidos existentes, e as transições são verificadas pelas regras do Firestore.
 
@@ -62,13 +63,15 @@ await getAuth().setCustomUserClaims("UID_DA_CONTA", { admin: true });
 
 Importe `getAuth` do Firebase Admin SDK nesse ambiente. Não adicione essa operação ao navegador nem distribua uma chave de service account. A pessoa deve sair e entrar novamente para atualizar o token.
 
+Após uma nova entrada, a conta administrativa exibirá a aba **Painel admin** em Minha conta e em Meus pedidos. Essa aba é adicionada somente quando o token autenticado contém `admin: true`.
+
 ## Imagens locais dos produtos
 
 As imagens ficam no próprio projeto, em `assets/img/products/`; não são enviadas ao Firebase Storage. O painel ainda salva os dados do produto no Firestore, mas o campo de imagens recebe apenas os nomes dos arquivos, um por linha.
 
 1. Copie os arquivos JPG, PNG ou WEBP para `assets/img/products/`, por exemplo `camisa-preta-frente.webp`.
 2. No cadastro/edição do produto no painel, informe `camisa-preta-frente.webp` no campo **Imagens do produto**. Para várias imagens, informe um nome por linha.
-3. Publique os arquivos novos junto com o site usando `firebase deploy --only hosting`.
+3. Publique os arquivos novos junto com o site por meio de um push para a branch `main`, que dispara o workflow do GitHub Pages.
 
 Use nomes simples, sem espaços ou subpastas, e prefira imagens WebP otimizadas. O painel não consegue gravar arquivos no projeto publicado; por isso, primeiro adicione as imagens à pasta do projeto e depois referencie seus nomes. Para produtos que já tenham URLs do Firebase Storage, copie os arquivos para a pasta local e substitua as referências no painel antes de remover os arquivos antigos.
 
@@ -89,12 +92,13 @@ O checkout monta uma mensagem para o WhatsApp oficial da loja com os itens e var
 - Página individual de produto com variações obrigatórias e validação de estoque exibido.
 - Carrinho em `localStorage`, com linhas distintas por tamanho/cor.
 - Cadastro e login por e-mail e senha com Firebase Auth; perfil e listagem de pedidos usando Firestore. Pedidos enviados por WhatsApp não aparecem automaticamente no histórico da conta.
+- Aba **Painel admin** visível em Minha conta e Meus pedidos somente para usuários com a claim `admin: true`.
 - Painel administrativo protegido por custom claim, CRUD de produtos com referências a imagens locais, categorias, consulta de pedidos/clientes e transições de expedição validadas pelas regras do Firestore.
 - Regras Firestore que protegem os dados e validam as transições administrativas, além da configuração de Hosting.
 
 ## Ainda precisa ser configurado ou concluído
 
-- Projeto Firebase, domínios autorizados e claim de administrador ainda precisam ser configurados. Cadastro/login exige habilitar E-mail/senha no Firebase Authentication. O número/forma de contato do WhatsApp deve ser confirmado pela loja antes da publicação.
+- Os principais serviços já foram configurados no projeto publicado. Confirme periodicamente a configuração do domínio autorizado, das regras do Firestore, da claim administrativa e do número/forma de contato do WhatsApp. Cadastro/login exige que E-mail/senha esteja habilitado no Firebase Authentication.
 - Authentication por e-mail/senha evita cobrança de SMS, mas Firebase não é ilimitado: Firestore e Hosting têm cotas gratuitas. Não implante Cloud Functions nem habilite faturamento se precisar manter o projeto no plano gratuito; confira os limites atuais do Firebase Console.
 - A loja ainda precisa confirmar disponibilidade, preços finais, frete e pagamento manualmente no WhatsApp; o site não recebe pagamentos.
 - Newsletter está deliberadamente desabilitada até haver serviço e política de consentimento/privacidade.
