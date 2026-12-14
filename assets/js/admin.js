@@ -196,7 +196,7 @@ async function saveProduct(event, existingProduct) {
       categoriaSlug: category.value ? category.dataset.slug : "",
       imagens: images,
       tamanhos: sizes,
-      cores,
+      cores: colors,
       variacoes: variations,
       estoque: stock,
       sku: String(data.get("sku") || "").trim(),
