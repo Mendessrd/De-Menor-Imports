@@ -185,6 +185,8 @@ async function uploadProductImages(files, productId) {
       throw new Error(`A imagem ${file.name} ultrapassa o limite de 10 MB.`);
     }
   }
+  const storageSdk = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js");
+  const storage = storageSdk.getStorage(services.app);
   return Promise.all(selectedFiles.map(async (file, index) => {
     const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const safeName = file.name
@@ -193,11 +195,11 @@ async function uploadProductImages(files, productId) {
       .replace(/[^a-zA-Z0-9._-]/g, "-")
       .replace(/^-+|-+$/g, "") || `imagem-${index + 1}.${extension}`;
     const path = `produtos/${productId}/${Date.now()}-${index}-${safeName}`;
-    const imageRef = services.storageSdk.ref(services.storage, path);
-    await services.storageSdk.uploadBytes(imageRef, file, {
+    const imageRef = storageSdk.ref(storage, path);
+    await storageSdk.uploadBytes(imageRef, file, {
       contentType: file.type,
     });
-    return services.storageSdk.getDownloadURL(imageRef);
+    return storageSdk.getDownloadURL(imageRef);
   }));
 }
 

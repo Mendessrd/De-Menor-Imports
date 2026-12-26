@@ -15,8 +15,7 @@ export function getFirebaseServices() {
     import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js"),
     import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
     import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js"),
-  ]).then(([appSdk, appCheckSdk, firestore, auth, storageSdk]) => {
+  ]).then(([appSdk, appCheckSdk, firestore, auth]) => {
     const app = appSdk.initializeApp(firebaseConfig);
     const appCheck = firebaseConfig.appCheckSiteKey && !firebaseConfig.appCheckSiteKey.startsWith("COLE_")
       ? appCheckSdk.initializeAppCheck(app, {
@@ -31,8 +30,6 @@ export function getFirebaseServices() {
       auth: auth.getAuth(app),
       firestore,
       authSdk: auth,
-      storage: storageSdk.getStorage(app),
-      storageSdk,
     };
   });
   return servicesPromise;
