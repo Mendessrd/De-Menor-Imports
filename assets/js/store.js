@@ -1,8 +1,9 @@
-export const STORE_CATEGORY_SLUGS = Object.freeze(["camisas", "shorts"]);
 const storeRootUrl = new URL("../../", import.meta.url);
 
 export function isStoreProduct(product) {
-  return product?.ativo === true && STORE_CATEGORY_SLUGS.includes(product.categoriaSlug);
+  return product?.ativo === true &&
+    typeof product.categoriaSlug === "string" &&
+    product.categoriaSlug.trim().length > 0;
 }
 
 export function resolveStoreImage(image) {

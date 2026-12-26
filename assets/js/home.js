@@ -1,5 +1,5 @@
 import { getFirebaseServices, isFirebaseConfigured } from "./firebase.js";
-import { formatPrice, getEffectivePrice, isStoreProduct, resolveStoreImage, STORE_CATEGORY_SLUGS, updateCartCount } from "./store.js";
+import { formatPrice, getEffectivePrice, isStoreProduct, resolveStoreImage, updateCartCount } from "./store.js";
 
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#primary-nav");
@@ -28,7 +28,6 @@ async function loadFeaturedProducts() {
   const productsQuery = firestore.query(
     firestore.collection(db, "produtos"),
     firestore.where("ativo", "==", true),
-    firestore.where("categoriaSlug", "in", STORE_CATEGORY_SLUGS),
     firestore.limit(4),
   );
   const snapshot = await firestore.getDocs(productsQuery);

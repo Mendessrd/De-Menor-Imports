@@ -1,5 +1,5 @@
 import { getFirebaseServices, isFirebaseConfigured } from "./firebase.js";
-import { formatPrice, isStoreProduct, resolveStoreImage, STORE_CATEGORY_SLUGS, updateCartCount } from "./store.js";
+import { formatPrice, isStoreProduct, resolveStoreImage, updateCartCount } from "./store.js";
 
 const productsElement = document.querySelector("#catalog-products");
 const resultCount = document.querySelector("#result-count");
@@ -42,7 +42,6 @@ async function loadNextPage() {
     const { db, firestore } = await getFirebaseServices();
     const constraints = [
       firestore.where("ativo", "==", true),
-      firestore.where("categoriaSlug", "in", STORE_CATEGORY_SLUGS),
       firestore.orderBy("criadoEm", "desc"),
     ];
     if (lastDocument) constraints.push(firestore.startAfter(lastDocument));

@@ -5,15 +5,6 @@
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "ativo", "order": "ASCENDING" },
-        { "fieldPath": "categoriaSlug", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "produtos",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "ativo", "order": "ASCENDING" },
-        { "fieldPath": "categoriaSlug", "order": "ASCENDING" },
         { "fieldPath": "criadoEm", "order": "DESCENDING" }
       ]
     },

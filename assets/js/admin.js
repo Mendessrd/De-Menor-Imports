@@ -1,5 +1,5 @@
 import { getFirebaseServices, isFirebaseConfigured } from "./firebase.js";
-import { formatPrice, resolveStoreImage, STORE_CATEGORY_SLUGS } from "./store.js";
+import { formatPrice, resolveStoreImage } from "./store.js";
 
 const view = document.body.dataset.adminView;
 const root = document.querySelector("#admin-content");
@@ -101,7 +101,7 @@ async function renderProductForm() {
     product = { id: snapshot.id, ...snapshot.data() };
   }
   const categories = (await getDocuments("categorias", 200))
-    .filter((category) => STORE_CATEGORY_SLUGS.includes(category.slug));
+    .filter((category) => category.ativo === true || category.id === product?.categoriaId);
   const categoryOptions = categories.map((category) =>
     `<option value="${escapeHtml(category.id)}" data-name="${escapeHtml(category.nome)}" data-slug="${escapeHtml(category.slug || "")}" ${product?.categoriaId === category.id ? "selected" : ""}>${escapeHtml(category.nome)}</option>`).join("");
   const imageNames = (product?.imagens || []).map(productImageName).filter(Boolean);
@@ -111,7 +111,7 @@ async function renderProductForm() {
     <label>Descrição<textarea name="descricao" rows="5" maxlength="5000">${escapeHtml(product?.descricao || "")}</textarea></label>
     <div class="admin-form-grid"><label>Preço (R$)<input name="preco" type="number" min="0.01" step="0.01" required value="${product ? Number(product.preco) : ""}"></label>
       <label>Preço promocional (R$)<input name="precoPromocional" type="number" min="0" step="0.01" value="${product?.precoPromocional ? Number(product.precoPromocional) : ""}"></label></div>
-    <div class="admin-form-grid"><label>Categoria<select name="categoriaId" required><option value="">Selecione</option>${categoryOptions}</select><span class="admin-help">No lançamento: Camisas e Shorts. <a href="./categorias.html">Configurar categorias</a></span></label><label>SKU<input name="sku" maxlength="60" value="${escapeHtml(product?.sku || "")}"></label></div>
+    <div class="admin-form-grid"><label>Categoria<select name="categoriaId" required><option value="">Selecione</option>${categoryOptions}</select><span class="admin-help">Categorias ativas aparecem na loja. <a href="./categorias.html">Configurar categorias</a></span></label><label>SKU<input name="sku" maxlength="60" value="${escapeHtml(product?.sku || "")}"></label></div>
     <div class="admin-form-grid"><label>Tamanhos (separados por vírgula)<input name="tamanhos" placeholder="P, M, G, GG" value="${escapeHtml((product?.tamanhos || []).join(", "))}"></label><label>Cores (separadas por vírgula)<input name="cores" placeholder="Preto, Branco" value="${escapeHtml((product?.cores || []).map((color) => typeof color === "string" ? color : color.nome).join(", "))}"></label></div>
     <section class="admin-variants"><h2>Estoque das variações</h2><p>Preencha o estoque para cada combinação de tamanho e cor.</p><div id="variant-fields"></div></section>
     <label>Imagens do produto<textarea name="imagens" rows="3" required placeholder="camisa-preta-frente.webp&#10;camisa-preta-costas.webp">${escapeHtml(imageNames.join("\n"))}</textarea><span class="admin-help">Coloque os arquivos em assets/img/products/ e informe um nome por linha (JPG, PNG ou WEBP). Depois publique os arquivos junto com o site. ${externalImageCount ? `${externalImageCount} imagem(ns) antiga(s) não está(ão) na pasta local; substitua pelo(s) nome(s) do(s) arquivo(s) local(is).` : ""}</span></label>
@@ -182,8 +182,8 @@ async function saveProduct(event, existingProduct) {
       : Math.max(0, Math.floor(Number(form.elements["estoque-total"].value) || 0));
     const images = parseProductImageNames(data.get("imagens"));
     const category = form.elements.categoriaId.selectedOptions[0];
-    if (!STORE_CATEGORY_SLUGS.includes(category.dataset.slug)) {
-      throw new Error("Escolha a categoria Camisas ou Shorts.");
+    if (!category?.value || !category.dataset.slug) {
+      throw new Error("Escolha uma categoria válida.");
     }
     const productId = existingProduct?.id || services.firestore.doc(services.firestore.collection(services.db, "produtos")).id;
     const product = {
