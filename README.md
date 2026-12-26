@@ -41,6 +41,7 @@ A área administrativa permite:
 - Cadastrar, editar e excluir produtos.
 - Definir preços, tamanhos, cores e estoque das variações.
 - Vincular imagens locais da pasta `assets/img/products/`.
+- Associar produtos a qualquer categoria ativa, que também aparece na loja.
 - Criar, editar e excluir categorias.
 - Consultar pedidos e clientes.
 - Atualizar o status de expedição dos pedidos.
