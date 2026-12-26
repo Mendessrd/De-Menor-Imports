@@ -104,8 +104,12 @@ async function renderProductForm() {
     .filter((category) => STORE_CATEGORY_SLUGS.includes(category.slug));
   const categoryOptions = categories.map((category) =>
     `<option value="${escapeHtml(category.id)}" data-name="${escapeHtml(category.nome)}" data-slug="${escapeHtml(category.slug || "")}" ${product?.categoriaId === category.id ? "selected" : ""}>${escapeHtml(category.nome)}</option>`).join("");
-  const imageNames = (product?.imagens || []).map(productImageName).filter(Boolean);
-  const externalImageCount = (product?.imagens || []).length - imageNames.length;
+  const existingImages = (product?.imagens || []).filter((image) =>
+    typeof image === "string" && image.trim());
+  const existingImagePreviews = existingImages.map((image) => {
+    const resolved = resolveStoreImage(image);
+    return resolved ? `<img src="${escapeHtml(resolved)}" alt="">` : "";
+  }).join("");
   root.innerHTML = `<form id="product-form" class="admin-form">
     <label>Nome do produto<input name="nome" required maxlength="160" value="${escapeHtml(product?.nome || "")}"></label>
     <label>Descrição<textarea name="descricao" rows="5" maxlength="5000">${escapeHtml(product?.descricao || "")}</textarea></label>
@@ -114,7 +118,14 @@ async function renderProductForm() {
     <div class="admin-form-grid"><label>Categoria<select name="categoriaId" required><option value="">Selecione</option>${categoryOptions}</select><span class="admin-help">No lançamento: Camisas e Shorts. <a href="./categorias.html">Configurar categorias</a></span></label><label>SKU<input name="sku" maxlength="60" value="${escapeHtml(product?.sku || "")}"></label></div>
     <div class="admin-form-grid"><label>Tamanhos (separados por vírgula)<input name="tamanhos" placeholder="P, M, G, GG" value="${escapeHtml((product?.tamanhos || []).join(", "))}"></label><label>Cores (separadas por vírgula)<input name="cores" placeholder="Preto, Branco" value="${escapeHtml((product?.cores || []).map((color) => typeof color === "string" ? color : color.nome).join(", "))}"></label></div>
     <section class="admin-variants"><h2>Estoque das variações</h2><p>Preencha o estoque para cada combinação de tamanho e cor.</p><div id="variant-fields"></div></section>
-    <label>Imagens do produto<textarea name="imagens" rows="3" required placeholder="camisa-preta-frente.webp&#10;camisa-preta-costas.webp">${escapeHtml(imageNames.join("\n"))}</textarea><span class="admin-help">Coloque os arquivos em assets/img/products/ e informe um nome por linha (JPG, PNG ou WEBP). Depois publique os arquivos junto com o site. ${externalImageCount ? `${externalImageCount} imagem(ns) antiga(s) não está(ão) na pasta local; substitua pelo(s) nome(s) do(s) arquivo(s) local(is).` : ""}</span></label>
+    <section class="admin-images">
+      <label for="product-images">Imagens do produto</label>
+      <input id="product-images" name="imagensArquivos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <span class="admin-help">Selecione uma ou mais fotos (JPG, PNG ou WEBP, até 10 MB cada).</span>
+      <input name="imagensExistentes" type="hidden" value="${escapeHtml(existingImages.join("\n"))}">
+      <div class="admin-image-preview" id="existing-image-preview">${existingImagePreviews}</div>
+      <div class="admin-image-preview" id="selected-image-preview"></div>
+    </section>
     <label class="admin-checkbox"><input name="ativo" type="checkbox" ${product?.ativo !== false ? "checked" : ""}> Produto ativo e visível na loja</label>
     <p class="admin-feedback" id="product-feedback" aria-live="polite"></p><button class="admin-primary" type="submit">SALVAR PRODUTO ↗</button></form>`;
   if (product) document.querySelector("#product-form-title").textContent = "Editar produto.";
@@ -122,6 +133,13 @@ async function renderProductForm() {
   const renderVariantFields = () => createVariantFields(form, product);
   form.querySelector('[name="tamanhos"]').addEventListener("input", renderVariantFields);
   form.querySelector('[name="cores"]').addEventListener("input", renderVariantFields);
+  form.querySelector('[name="imagensArquivos"]').addEventListener("change", (event) => {
+    const preview = form.querySelector("#selected-image-preview");
+    preview.innerHTML = [...event.currentTarget.files].map((file) => {
+      const url = URL.createObjectURL(file);
+      return `<img src="${escapeHtml(url)}" alt="">`;
+    }).join("");
+  });
   renderVariantFields();
   form.addEventListener("submit", (event) => saveProduct(event, product));
 }
@@ -154,6 +172,35 @@ function createVariantFields(form, product) {
   }).join("");
 }
 
+async function uploadProductImages(files, productId) {
+  const selectedFiles = [...files];
+  if (!selectedFiles.length) return [];
+  const maxSize = 10 * 1024 * 1024;
+  const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+  for (const file of selectedFiles) {
+    if (!allowedTypes.has(file.type)) {
+      throw new Error(`Formato inválido: ${file.name}. Use JPG, PNG ou WEBP.`);
+    }
+    if (file.size > maxSize) {
+      throw new Error(`A imagem ${file.name} ultrapassa o limite de 10 MB.`);
+    }
+  }
+  return Promise.all(selectedFiles.map(async (file, index) => {
+    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const safeName = file.name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9._-]/g, "-")
+      .replace(/^-+|-+$/g, "") || `imagem-${index + 1}.${extension}`;
+    const path = `produtos/${productId}/${Date.now()}-${index}-${safeName}`;
+    const imageRef = services.storageSdk.ref(services.storage, path);
+    await services.storageSdk.uploadBytes(imageRef, file, {
+      contentType: file.type,
+    });
+    return services.storageSdk.getDownloadURL(imageRef);
+  }));
+}
+
 async function saveProduct(event, existingProduct) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -180,12 +227,21 @@ async function saveProduct(event, existingProduct) {
     const stock = variations.length
       ? variations.reduce((sum, variation) => sum + variation.estoque, 0)
       : Math.max(0, Math.floor(Number(form.elements["estoque-total"].value) || 0));
-    const images = parseProductImageNames(data.get("imagens"));
     const category = form.elements.categoriaId.selectedOptions[0];
     if (!STORE_CATEGORY_SLUGS.includes(category.dataset.slug)) {
       throw new Error("Escolha a categoria Camisas ou Shorts.");
     }
     const productId = existingProduct?.id || services.firestore.doc(services.firestore.collection(services.db, "produtos")).id;
+    feedback.textContent = "Enviando imagens...";
+    const uploadedImages = await uploadProductImages(form.elements.imagensArquivos.files, productId);
+    const existingImages = String(data.get("imagensExistentes") || "")
+      .split("\n")
+      .map((image) => image.trim())
+      .filter(Boolean);
+    const images = [...existingImages, ...uploadedImages];
+    if (!images.length) {
+      throw new Error("Selecione pelo menos uma imagem do produto.");
+    }
     const product = {
       nome: name,
       descricao: String(data.get("descricao") || "").trim(),

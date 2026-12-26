@@ -40,7 +40,7 @@ A área administrativa permite:
 
 - Cadastrar, editar e excluir produtos.
 - Definir preços, tamanhos, cores e estoque das variações.
-- Vincular imagens locais da pasta `assets/img/products/`.
+- Selecionar fotos do produto e enviá-las automaticamente ao Firebase Storage.
 - Criar, editar e excluir categorias.
 - Consultar pedidos e clientes.
 - Atualizar o status de expedição dos pedidos.
@@ -79,11 +79,8 @@ https://mendessrd.github.io/De-Menor-Imports/
 
 Cada push na branch `main` executa o GitHub Actions e atualiza o GitHub Pages.
 
-Para publicar uma nova imagem local de produto:
-
-1. Adicionar o arquivo em `assets/img/products/`.
-2. Informar o nome do arquivo no produto pelo painel.
-3. Enviar o arquivo e as alterações para a branch `main`.
+No painel administrativo, use o campo "Imagens do produto" para selecionar os arquivos.
+Eles são enviados ao Firebase Storage e não precisam ser adicionados ao código nem à pasta de imagens.
 
 ## Executar localmente
 
